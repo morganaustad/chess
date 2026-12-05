@@ -9,4 +9,5 @@ public class NotificationMessage extends ServerMessage {
     }
 
     // #adjustThisIsh
+    // #now
 }
