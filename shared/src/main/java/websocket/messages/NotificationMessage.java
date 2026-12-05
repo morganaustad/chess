@@ -7,4 +7,6 @@ public class NotificationMessage extends ServerMessage {
         super(ServerMessageType.NOTIFICATION);
         this.message = message;
     }
+
+    // #adjustThisIsh
 }
