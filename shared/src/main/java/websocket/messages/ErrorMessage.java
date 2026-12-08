@@ -9,7 +9,7 @@ public class ErrorMessage extends ServerMessage {
     }
 
 
-    public String geetErrorMessage() {
+    public String getErrorMessage() {
         return errorMessage;
     }
 }
