@@ -8,6 +8,8 @@ public class NotificationMessage extends ServerMessage {
         this.message = message;
     }
 
-    // #adjustThisIsh
-    // #now
+
+    public String getMessage() {
+        return message;
+    }
 }
