@@ -5,16 +5,11 @@ import dataaccess.AuthDAO;
 import dataaccess.DataAccessException;
 import dataaccess.GameDAO;
 import dataaccess.UserDAO;
-import dataaccess.memory.MemoryAuthDAO;
-import dataaccess.memory.MemoryGameDAO;
-import dataaccess.memory.MemoryUserDAO;
 import dataaccess.sql.SQLAuthDAO;
 import dataaccess.sql.SQLGameDAO;
 import dataaccess.sql.SQLUserDAO;
 import io.javalin.*;
-import io.javalin.http.BadRequestResponse;
 import io.javalin.http.Context;
-import org.eclipse.jetty.server.Authentication;
 import server.handler.ClearHandler;
 import server.handler.GameHandler;
 import server.handler.UserHandler;
@@ -24,6 +19,7 @@ import service.UserService;
 import service.exception.AlreadyTakenException;
 import service.exception.BadRequestException;
 import service.exception.UnauthorizedException;
+import server.websocket.WebSocketHandler;
 
 import java.util.Map;
 
@@ -34,6 +30,7 @@ public class Server {
     private final ClearHandler clearHandler;
     private final UserHandler userHandler;
     private final GameHandler gameHandler;
+    private final WebSocketHandler webSocketHandler;
 
     public Server() {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
@@ -57,6 +54,7 @@ public class Server {
         clearHandler = new ClearHandler(clearService);
         userHandler = new UserHandler(userService);
         gameHandler = new GameHandler(gameService);
+        webSocketHandler = new WebSocketHandler(authDAO, gameDAO);
 
         registerRoutes(javalin);
         registerExceptions(javalin);
@@ -82,6 +80,12 @@ public class Server {
         javalin.put("/game", gameHandler::joinGame);
 
         javalin.get("/game", gameHandler::listGames);
+
+        javalin.ws("/ws", ws -> {
+            ws.onConnect(webSocketHandler::onConnect);
+            ws.onMessage(webSocketHandler::onMessage);
+            ws.onClose(webSocketHandler::onClose);
+        });
     }
 
     private void registerExceptions(Javalin javalin) {
